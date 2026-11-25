@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cli-windows:
+    name: CLI (${{ matrix.shell }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run lease.ps1 test suite
+        shell: ${{ matrix.shell }}
+        run: .\cli\tests\test-lease.ps1
+
+  plugin-node:
+    name: Plugin (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run plugin tests
+        working-directory: plugin
+        run: node --test
+
+  # The MCP suite includes cross-tool checks against lease.ps1, so it runs on Windows.
+  mcp-windows:
+    name: MCP (windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run MCP test suite
+        working-directory: mcp
+        run: node test/run-all.mjs
