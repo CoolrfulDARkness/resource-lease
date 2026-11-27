@@ -532,7 +532,7 @@ $r = Invoke-Cli @('acquire', "path:$ancBase", '-Owner', 'ancA', '-Ttl', '60s', '
 Check 'holding a directory succeeds' ($r.Code -eq 0) "code=$($r.Code) err=$($r.Err)"
 $r = Invoke-Cli @('acquire', "path:$ancBase\sub", '-Wait', '0', '-Owner', 'ancB')
 Check 'a descendant path conflicts (matrix 2)' ($r.Code -eq 2) "code=$($r.Code) out=$($r.Out)"
-Check 'the conflict names the ancestor facet' ($r.Err -match 'path:c:') "err=$($r.Err)"
+Check 'the conflict names the ancestor facet' ($r.Err -match 'path:[a-z]:[\\/]') "err=$($r.Err)"
 Check 'the conflict names the ancestor holder' ($r.Err -match 'ancA') "err=$($r.Err)"
 $r = Invoke-Cli @('acquire', "path:${ancBase}2", '-Wait', '0', '-Owner', 'ancC', '-Ttl', '30s')
 Check 'a sibling with a shared string prefix does NOT conflict (matrix 3)' ($r.Code -eq 0) "code=$($r.Code) err=$($r.Err)"
@@ -561,7 +561,7 @@ $canonDir = Join-Path $dataRoot 'Canon'
 $r = Invoke-Cli @('acquire', "path:$canonDir", '-Owner', 'c1', '-Ttl', '60s')
 Check 'a mixed-case path acquires' ($r.Code -eq 0) "code=$($r.Code) err=$($r.Err)"
 $canonLease = ConvertTo-Lease $r.Out
-Check 'the canonical path is lowercase with forward slashes' ($canonLease -and $canonLease.facets[0] -match '^path:c:/.*canon$') "facet=$($canonLease.facets[0])"
+Check 'the canonical path is lowercase with forward slashes' ($canonLease -and $canonLease.facets[0] -cmatch '^path:[a-z]:/.*canon$') "facet=$($canonLease.facets[0])"
 $r = Invoke-Cli @('acquire', ("path:" + $canonDir.ToUpper() + '\'), '-Wait', '0', '-Owner', 'c2')
 Check 'uppercase + backslashes + trailing separator is the same lock' ($r.Code -eq 2) "code=$($r.Code) out=$($r.Out)"
 $r = Invoke-Cli @('acquire', 'port:9222', '-Owner', 'p1', '-Ttl', '60s')
@@ -739,7 +739,7 @@ Check 'the profile path facet got its own file' (@($bwLease.locks | Where-Object
 $profDir = Join-Path $profileRoot 'work'
 $r = Invoke-Cli @('acquire', "path:$profDir", '-Wait', '0', '-Owner', 'other')
 Check 'another agent naming the profile DIRECTORY collides (matrix 4)' ($r.Code -eq 2) "code=$($r.Code) out=$($r.Out)"
-Check 'the collision names the path facet' ($r.Err -match 'path:c:') "err=$($r.Err)"
+Check 'the collision names the path facet' ($r.Err -match 'path:[a-z]:[\\/]') "err=$($r.Err)"
 $null = Invoke-Cli @('release', $bwLease.id)
 
 $r = Invoke-Cli @('acquire', 'browser:cdp:9222', '-Owner', 'cdpA', '-Ttl', '30s')
@@ -812,7 +812,7 @@ $r = Invoke-Cli @('acquire', "path:$cfDir", '-Owner', 'holderX', '-Ttl', '120s',
 Check 'the holder acquires' ($r.Code -eq 0) "code=$($r.Code) err=$($r.Err)"
 $r = Invoke-Cli @('acquire', "path:$cfDir\sub", '-Wait', '0', '-Owner', 'lateY')
 Check 'the blocked request exits 2' ($r.Code -eq 2) "code=$($r.Code) out=$($r.Out)"
-Check 'the conflict names the conflicting facet' ($r.Err -match 'path:c:') "err=$($r.Err)"
+Check 'the conflict names the conflicting facet' ($r.Err -match 'path:[a-z]:[\\/]') "err=$($r.Err)"
 Check 'the conflict carries the holder agent' ($r.Err -match 'agent=holderX') "err=$($r.Err)"
 Check 'the conflict carries the holder session' ($r.Err -match 'session=sess-conflict-1') "err=$($r.Err)"
 Check 'the conflict carries the holder pid' ($r.Err -match 'pid=\d+') "err=$($r.Err)"
