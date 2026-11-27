@@ -948,10 +948,16 @@ function createLeaseManager(config) {
   function list(options = {}) {
     const now = Date.now()
     const rows = []
+    const seenIds = new Set()
     for (const meta of listLocks(lockRoot)) {
       if (options.key !== undefined && meta.key !== options.key) continue
       const expired = isExpired(meta, now)
       if (expired && options.includeExpired !== true) continue
+      // One v2 lease can span several facet lock files that share its id.
+      // resource_status counts leases, not facet files.
+      const leaseId = typeof meta.id === 'string' && meta.id !== '' ? meta.id : meta.lockPath
+      if (seenIds.has(leaseId)) continue
+      seenIds.add(leaseId)
       rows.push({
         id: meta.id,
         key: meta.key,
