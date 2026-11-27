@@ -10,17 +10,22 @@ permissions:
   contents: read
 
 jobs:
-  cli-windows:
-    name: CLI (${{ matrix.shell }})
+  cli-windows-powershell:
+    name: CLI (powershell.exe)
     runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shell: [powershell, pwsh]
     steps:
       - uses: actions/checkout@v4
       - name: Run lease.ps1 test suite
-        shell: ${{ matrix.shell }}
+        shell: powershell
+        run: .\cli\tests\test-lease.ps1
+
+  cli-windows-pwsh:
+    name: CLI (pwsh)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run lease.ps1 test suite
+        shell: pwsh
         run: .\cli\tests\test-lease.ps1
 
   plugin-node:
